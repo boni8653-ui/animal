@@ -1,0 +1,316 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.6">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="ko"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;동물 사다리타기&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap" rel="stylesheet"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>body {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-family: 'Noto Sans KR', sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>touch-action: manipulation;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>canvas {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body class="bg-emerald-50 flex flex-col items-center justify-center min-h-screen p-4"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-6 md:p-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;header class="text-center mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1 class="text-4xl font-bold text-emerald-600"&gt;&amp;lt;동물&amp;gt; 사다리타기&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-gray-500 mt-2"&gt;시작하고 싶은 번호를 선택해 어떤 동물과 만날지 확인해보세요!&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Canvas for the ladder game --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="canvas-container relative w-full aspect-[4/3] rounded-lg overflow-hidden border-2 border-gray-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;canvas id="ladderCanvas"&gt;&lt;/canvas&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Control buttons and result display --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="mt-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex justify-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button id="shuffleButton" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-emerald-300"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>사다리 섞기</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="result" class="text-center text-2xl font-bold mt-6 text-indigo-600 h-8 transition-opacity duration-300"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const canvas = document.getElementById('ladderCanvas');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ctx = canvas.getContext('2d');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const shuffleButton = document.getElementById('shuffleButton');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const resultDiv = document.getElementById('result');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Game configuration</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const NUM_PLAYERS = 6;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const DESTINATIONS = ['코끼리', '기린', '판다', '코뿔소', '하마', '독수리'];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const LADDER_COLOR = '#a7a7a7';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const RUNG_COLOR = '#a7a7a7';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const TRACE_COLOR = '#2ecc71';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const FONT_COLOR = '#333333';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const FONT_HIGHLIGHT_COLOR = '#16a085';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>let ladderCoords = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let rungs = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let isAnimating = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let devicePixelRatio = window.devicePixelRatio || 1;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Setup and Drawing ---</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function setupCanvas() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const container = canvas.parentElement;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const rect = container.getBoundingClientRect();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>canvas.width = rect.width * devicePixelRatio;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>canvas.height = rect.height * devicePixelRatio;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>canvas.style.width = `${rect.width}px`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>canvas.style.height = `${rect.height}px`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.scale(devicePixelRatio, devicePixelRatio);</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const padding = rect.width * 0.1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const step = (rect.width - padding * 2) / (NUM_PLAYERS - 1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ladderCoords = Array.from({ length: NUM_PLAYERS }, (_, i) =&gt; padding + i * step);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function generateRungs() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>rungs = [];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const rungSlots = 12; // Number of potential horizontal positions</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const verticalPadding = canvas.height / devicePixelRatio * 0.15;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const availableHeight = canvas.height / devicePixelRatio - 2 * verticalPadding;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>for (let i = 0; i &lt; rungSlots; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const y = verticalPadding + (i / (rungSlots - 1)) * availableHeight;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>// Keep track of which ladders already have a rung in this slot to prevent overlaps</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const usedLadders = new Set();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>for (let j = 0; j &lt; NUM_PLAYERS - 1; j++) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>if (!usedLadders.has(j) &amp;&amp; !usedLadders.has(j + 1)) {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>if (Math.random() &gt; 0.6) { // Probability of a rung</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>rungs.push({ y: y, start: j, end: j + 1 });</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>usedLadders.add(j);</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>usedLadders.add(j + 1);</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function draw() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const canvasWidth = canvas.width / devicePixelRatio;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const canvasHeight = canvas.height / devicePixelRatio;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.clearRect(0, 0, canvas.width, canvas.height);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.lineWidth = 3;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.strokeStyle = LADDER_COLOR;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.font = `bold ${canvasWidth * 0.04}px 'Noto Sans KR'`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.textAlign = 'center';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const topMargin = canvasHeight * 0.12;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const bottomMargin = canvasHeight * 0.88;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Draw vertical ladders</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ladderCoords.forEach(x =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.moveTo(x, topMargin);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.lineTo(x, bottomMargin);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Draw horizontal rungs</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.strokeStyle = RUNG_COLOR;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>rungs.forEach(rung =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.moveTo(ladderCoords[rung.start], rung.y);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.lineTo(ladderCoords[rung.end], rung.y);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Draw start and end points</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ladderCoords.forEach((x, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.fillStyle = FONT_COLOR;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.fillText(i + 1, x, canvasHeight * 0.08);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.fillText(DESTINATIONS[i], x, canvasHeight * 0.95);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Game Logic and Animation ---</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function tracePath(startIndex) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (isAnimating) return;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>isAnimating = true;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>resultDiv.style.opacity = '0';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const canvasHeight = canvas.height / devicePixelRatio;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const topMargin = canvasHeight * 0.12;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const bottomMargin = canvasHeight * 0.88;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>let currentLadder = startIndex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>let y = topMargin;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const path = [{ x: ladderCoords[currentLadder], y: topMargin }];</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Sort rungs by y-position for efficient traversal</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const sortedRungs = [...rungs].sort((a, b) =&gt; a.y - b.y);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>let rungIndex = 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>while(y &lt; bottomMargin) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>let nextRung = null;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>// Find the next rung on our path</p>
+<p class="p1"><span class="Apple-converted-space">                </span>for (let i = rungIndex; i &lt; sortedRungs.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const rung = sortedRungs[i];</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>if (rung.y &gt; y &amp;&amp; (rung.start === currentLadder || rung.end === currentLadder)) {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>nextRung = rung;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>rungIndex = i + 1;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>break;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (nextRung) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>// Travel down to the rung</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>path.push({ x: ladderCoords[currentLadder], y: nextRung.y });</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>y = nextRung.y;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>// Travel across the rung</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>currentLadder = nextRung.start === currentLadder ? nextRung.end : nextRung.start;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>path.push({ x: ladderCoords[currentLadder], y: y });</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>// No more rungs, go to the bottom</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>y = bottomMargin;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>path.push({ x: ladderCoords[currentLadder], y: y });</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>animatePath(path, startIndex, currentLadder);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function animatePath(path, startIndex, endIndex) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>let startTime = null;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const duration = 1500; // Animation duration in ms</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>function animate(timestamp) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (!startTime) startTime = timestamp;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const progress = Math.min((timestamp - startTime) / duration, 1);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>draw(); // Redraw base ladder</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>// Draw the path being traced</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.strokeStyle = TRACE_COLOR;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.lineWidth = 5;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.lineCap = 'round';</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.beginPath();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>let totalPathLength = 0;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>for(let i = 1; i &lt; path.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const dx = path[i].x - path[i-1].x;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const dy = path[i].y - path[i-1].y;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>totalPathLength += Math.sqrt(dx*dx + dy*dy);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>const currentPathLength = totalPathLength * progress;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>let traveledLength = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.moveTo(path[0].x, path[0].y);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>for(let i = 1; i &lt; path.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const segmentStart = path[i-1];</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const segmentEnd = path[i];</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const dx = segmentEnd.x - segmentStart.x;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const dy = segmentEnd.y - segmentStart.y;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const segmentLength = Math.sqrt(dx*dx + dy*dy);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>if (traveledLength + segmentLength &gt;= currentPathLength) {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>const remainingLength = currentPathLength - traveledLength;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>const ratio = remainingLength / segmentLength;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>ctx.lineTo(segmentStart.x + dx * ratio, segmentStart.y + dy * ratio);</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>break;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>ctx.lineTo(segmentEnd.x, segmentEnd.y);</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>traveledLength += segmentLength;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ctx.stroke();</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (progress &lt; 1) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>requestAnimationFrame(animate);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>// Animation finished</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>isAnimating = false;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>highlightResult(startIndex, endIndex);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>requestAnimationFrame(animate);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function highlightResult(startIndex, endIndex) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const canvasWidth = canvas.width / devicePixelRatio;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const canvasHeight = canvas.height / devicePixelRatio;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.fillStyle = FONT_HIGHLIGHT_COLOR;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.font = `bold ${canvasWidth * 0.05}px 'Noto Sans KR'`;</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Highlight start number</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.fillText(startIndex + 1, ladderCoords[startIndex], canvasHeight * 0.08);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Highlight end destination</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ctx.fillText(DESTINATIONS[endIndex], ladderCoords[endIndex], canvasHeight * 0.95);</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>resultDiv.textContent = `🎉 ${startIndex + 1}번 → ${DESTINATIONS[endIndex]} 🎉`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>resultDiv.style.opacity = '1';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- Event Listeners ---</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function handleCanvasClick(event) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (isAnimating) return;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const rect = canvas.getBoundingClientRect();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const x = event.clientX - rect.left;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const topClickArea = canvas.height / devicePixelRatio * 0.15;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (event.clientY - rect.top &lt; topClickArea) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>// Check which ladder start was clicked</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const clickIndex = ladderCoords.findIndex(ladderX =&gt; Math.abs(ladderX - x) &lt; (rect.width * 0.05));</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (clickIndex !== -1) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>tracePath(clickIndex);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function resetGame() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>isAnimating = false;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>resultDiv.style.opacity = '0';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>setupCanvas();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>generateRungs();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>draw();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>shuffleButton.addEventListener('click', resetGame);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>canvas.addEventListener('click', handleCanvasClick);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.addEventListener('resize', resetGame);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Initial game setup</p>
+<p class="p1"><span class="Apple-converted-space">        </span>resetGame();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+<p class="p2"><br></p>
+</body>
+</html>
