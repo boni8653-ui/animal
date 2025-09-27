@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>동물 사다리타기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            touch-action: manipulation;
+        }
+        canvas {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-emerald-50 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        <header class="text-center mb-6">
+            <h1 class="text-4xl font-bold text-emerald-600">&lt;동물&gt; 사다리타기</h1>
+            <p class="text-gray-500 mt-2">시작하고 싶은 번호를 선택해 어떤 동물과 만날지 확인해보세요!</p>
+        </header>
+
+        <!-- Canvas for the ladder game -->
+        <div class="canvas-container relative w-full aspect-[4/3] rounded-lg overflow-hidden border-2 border-gray-200">
+            <canvas id="ladderCanvas"></canvas>
+        </div>
+
+        <!-- Control buttons and result display -->
+        <div class="mt-6">
+            <div class="flex justify-center">
+                <button id="shuffleButton" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-emerald-300">
+                    사다리 섞기
+                </button>
+            </div>
+            <div id="result" class="text-center text-2xl font-bold mt-6 text-indigo-600 h-8 transition-opacity duration-300"></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('ladderCanvas');
+        const ctx = canvas.getContext('2d');
+        const shuffleButton = document.getElementById('shuffleButton');
+        const resultDiv = document.getElementById('result');
+
+        // Game configuration
+        const NUM_PLAYERS = 6;
+        const DESTINATIONS = ['코끼리', '기린', '판다', '코뿔소', '하마', '독수리'];
+        const LADDER_COLOR = '#a7a7a7';
+        const RUNG_COLOR = '#a7a7a7';
+        const TRACE_COLOR = '#2ecc71';
+        const FONT_COLOR = '#333333';
+        const FONT_HIGHLIGHT_COLOR = '#16a085';
+
+        let ladderCoords = [];
+        let rungs = [];
+        let isAnimating = false;
+        let devicePixelRatio = window.devicePixelRatio || 1;
+
+        // --- Setup and Drawing ---
+
+        function setupCanvas() {
+            const container = canvas.parentElement;
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width * devicePixelRatio;
+            canvas.height = rect.height * devicePixelRatio;
+            canvas.style.width = `${rect.width}px`;
+            canvas.style.height = `${rect.height}px`;
+            ctx.scale(devicePixelRatio, devicePixelRatio);
+            
+            const padding = rect.width * 0.1;
+            const step = (rect.width - padding * 2) / (NUM_PLAYERS - 1);
+            ladderCoords = Array.from({ length: NUM_PLAYERS }, (_, i) => padding + i * step);
+        }
+
+        function generateRungs() {
+            rungs = [];
+            const rungSlots = 12; // Number of potential horizontal positions
+            const verticalPadding = canvas.height / devicePixelRatio * 0.15;
+            const availableHeight = canvas.height / devicePixelRatio - 2 * verticalPadding;
+
+            for (let i = 0; i < rungSlots; i++) {
+                const y = verticalPadding + (i / (rungSlots - 1)) * availableHeight;
+                // Keep track of which ladders already have a rung in this slot to prevent overlaps
+                const usedLadders = new Set();
+                for (let j = 0; j < NUM_PLAYERS - 1; j++) {
+                    if (!usedLadders.has(j) && !usedLadders.has(j + 1)) {
+                        if (Math.random() > 0.6) { // Probability of a rung
+                            rungs.push({ y: y, start: j, end: j + 1 });
+                            usedLadders.add(j);
+                            usedLadders.add(j + 1);
+                        }
+                    }
+                }
+            }
+        }
+
+        function draw() {
+            const canvasWidth = canvas.width / devicePixelRatio;
+            const canvasHeight = canvas.height / devicePixelRatio;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = LADDER_COLOR;
+            ctx.font = `bold ${canvasWidth * 0.04}px 'Noto Sans KR'`;
+            ctx.textAlign = 'center';
+
+            const topMargin = canvasHeight * 0.12;
+            const bottomMargin = canvasHeight * 0.88;
+
+            // Draw vertical ladders
+            ladderCoords.forEach(x => {
+                ctx.beginPath();
+                ctx.moveTo(x, topMargin);
+                ctx.lineTo(x, bottomMargin);
+                ctx.stroke();
+            });
+
+            // Draw horizontal rungs
+            ctx.strokeStyle = RUNG_COLOR;
+            rungs.forEach(rung => {
+                ctx.beginPath();
+                ctx.moveTo(ladderCoords[rung.start], rung.y);
+                ctx.lineTo(ladderCoords[rung.end], rung.y);
+                ctx.stroke();
+            });
+
+            // Draw start and end points
+            ladderCoords.forEach((x, i) => {
+                ctx.fillStyle = FONT_COLOR;
+                ctx.fillText(i + 1, x, canvasHeight * 0.08);
+                ctx.fillText(DESTINATIONS[i], x, canvasHeight * 0.95);
+            });
+        }
+        
+        // --- Game Logic and Animation ---
+
+        function tracePath(startIndex) {
+            if (isAnimating) return;
+            isAnimating = true;
+            resultDiv.style.opacity = '0';
+
+            const canvasHeight = canvas.height / devicePixelRatio;
+            const topMargin = canvasHeight * 0.12;
+            const bottomMargin = canvasHeight * 0.88;
+
+            let currentLadder = startIndex;
+            let y = topMargin;
+            const path = [{ x: ladderCoords[currentLadder], y: topMargin }];
+            
+            // Sort rungs by y-position for efficient traversal
+            const sortedRungs = [...rungs].sort((a, b) => a.y - b.y);
+
+            let rungIndex = 0;
+            while(y < bottomMargin) {
+                let nextRung = null;
+                // Find the next rung on our path
+                for (let i = rungIndex; i < sortedRungs.length; i++) {
+                    const rung = sortedRungs[i];
+                    if (rung.y > y && (rung.start === currentLadder || rung.end === currentLadder)) {
+                        nextRung = rung;
+                        rungIndex = i + 1;
+                        break;
+                    }
+                }
+
+                if (nextRung) {
+                    // Travel down to the rung
+                    path.push({ x: ladderCoords[currentLadder], y: nextRung.y });
+                    y = nextRung.y;
+                    
+                    // Travel across the rung
+                    currentLadder = nextRung.start === currentLadder ? nextRung.end : nextRung.start;
+                    path.push({ x: ladderCoords[currentLadder], y: y });
+                } else {
+                    // No more rungs, go to the bottom
+                    y = bottomMargin;
+                    path.push({ x: ladderCoords[currentLadder], y: y });
+                }
+            }
+            
+            animatePath(path, startIndex, currentLadder);
+        }
+
+        function animatePath(path, startIndex, endIndex) {
+            let startTime = null;
+            const duration = 1500; // Animation duration in ms
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = Math.min((timestamp - startTime) / duration, 1);
+
+                draw(); // Redraw base ladder
+                
+                // Draw the path being traced
+                ctx.strokeStyle = TRACE_COLOR;
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+
+                let totalPathLength = 0;
+                for(let i = 1; i < path.length; i++) {
+                    const dx = path[i].x - path[i-1].x;
+                    const dy = path[i].y - path[i-1].y;
+                    totalPathLength += Math.sqrt(dx*dx + dy*dy);
+                }
+
+                const currentPathLength = totalPathLength * progress;
+                let traveledLength = 0;
+
+                ctx.moveTo(path[0].x, path[0].y);
+                for(let i = 1; i < path.length; i++) {
+                    const segmentStart = path[i-1];
+                    const segmentEnd = path[i];
+                    const dx = segmentEnd.x - segmentStart.x;
+                    const dy = segmentEnd.y - segmentStart.y;
+                    const segmentLength = Math.sqrt(dx*dx + dy*dy);
+
+                    if (traveledLength + segmentLength >= currentPathLength) {
+                        const remainingLength = currentPathLength - traveledLength;
+                        const ratio = remainingLength / segmentLength;
+                        ctx.lineTo(segmentStart.x + dx * ratio, segmentStart.y + dy * ratio);
+                        break;
+                    } else {
+                        ctx.lineTo(segmentEnd.x, segmentEnd.y);
+                        traveledLength += segmentLength;
+                    }
+                }
+                ctx.stroke();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // Animation finished
+                    isAnimating = false;
+                    highlightResult(startIndex, endIndex);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+        
+        function highlightResult(startIndex, endIndex) {
+            const canvasWidth = canvas.width / devicePixelRatio;
+            const canvasHeight = canvas.height / devicePixelRatio;
+
+            ctx.fillStyle = FONT_HIGHLIGHT_COLOR;
+            ctx.font = `bold ${canvasWidth * 0.05}px 'Noto Sans KR'`;
+            
+            // Highlight start number
+            ctx.fillText(startIndex + 1, ladderCoords[startIndex], canvasHeight * 0.08);
+
+            // Highlight end destination
+            ctx.fillText(DESTINATIONS[endIndex], ladderCoords[endIndex], canvasHeight * 0.95);
+            
+            resultDiv.textContent = `🎉 ${startIndex + 1}번 → ${DESTINATIONS[endIndex]} 🎉`;
+            resultDiv.style.opacity = '1';
+        }
+
+        // --- Event Listeners ---
+
+        function handleCanvasClick(event) {
+            if (isAnimating) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const topClickArea = canvas.height / devicePixelRatio * 0.15;
+
+            if (event.clientY - rect.top < topClickArea) {
+                // Check which ladder start was clicked
+                const clickIndex = ladderCoords.findIndex(ladderX => Math.abs(ladderX - x) < (rect.width * 0.05));
+                if (clickIndex !== -1) {
+                    tracePath(clickIndex);
+                }
+            }
+        }
+        
+        function resetGame() {
+            isAnimating = false;
+            resultDiv.style.opacity = '0';
+            setupCanvas();
+            generateRungs();
+            draw();
+        }
+
+        shuffleButton.addEventListener('click', resetGame);
+        canvas.addEventListener('click', handleCanvasClick);
+        window.addEventListener('resize', resetGame);
+
+        // Initial game setup
+        resetGame();
+    </script>
+
+</body>
+</html>
+
